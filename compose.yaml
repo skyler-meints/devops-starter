@@ -1,0 +1,39 @@
+# The services the app needs: Postgres for items and MinIO for photos.
+# There is no api service yet. In DevOps 301 class 6 you write a Dockerfile and add one.
+#
+# Ports are published so the app can also run on your laptop (see README). Inside Compose,
+# services reach each other by service name: db:5432 and minio:9000.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  minio:
+    # MinIO's own Docker Hub image (minio/minio) was withdrawn in 2025. Chainguard publishes a
+    # free build of the same server; the free tier offers only the latest tag.
+    image: cgr.dev/chainguard/minio:latest
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # web console
+    volumes:
+      - minio-data:/data
+
+volumes:
+  db-data:
+  minio-data:

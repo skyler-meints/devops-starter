@@ -4,6 +4,16 @@
 # Ports are published so the app can also run on your laptop (see README). Inside Compose,
 # services reach each other by service name: db:5432 and minio:9000.
 services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/app
+      S3_ENDPOINT_URL: http://minio:9000
+    depends_on:
+      - db
+      - minio
   db:
     image: postgres:16
     environment:
